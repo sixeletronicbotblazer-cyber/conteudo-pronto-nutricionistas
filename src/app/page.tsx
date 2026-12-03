@@ -55,7 +55,7 @@ const checkoutUrlWithParams = (url: string, plan: "starter" | "final" | "upgrade
 
 /* Artes do carrossel "Estas são as artes reais" */
 const FEED_IMAGES = [
-  "feed-1.webp", "feed-3.webp", "feed-5.webp", "feed-7.webp", "feed-9.webp",
+  "feed-editorial-01.webp", "feed-editorial-02.webp", "feed-editorial-03.webp", "feed-editorial-04.webp", "feed-editorial-05.webp",
   "feed-11.webp", "feed-13.webp", "feed-15.webp", "feed-17.webp", "feed-19.webp",
   "feed-21.webp", "feed-23.webp", "feed-25.webp", "feed-27.webp",
 ];
@@ -266,9 +266,9 @@ export default function NutriSalesPage() {
                 Chega de abrir o Canva sem saber o que postar. <em>Escolha a pauta, ajuste e publique.</em>
               </h1>
               <div className="fan" aria-label="Exemplos das artes para feed">
-                <img src="assets/feed-5.webp" alt="Arte do pack sobre compulsão alimentar" fetchPriority="high" />
-                <img src="assets/feed-1.webp" alt="Arte do pack sobre café da manhã" fetchPriority="high" />
-                <img src="assets/feed-17.webp" alt="Arte do pack sobre alimentação e humor" fetchPriority="high" />
+                <img src="assets/feed-editorial-05.webp" alt="Arte do pack sobre planejamento de compras e organização da semana" fetchPriority="high" />
+                <img src="assets/feed-editorial-01.webp" alt="Arte do pack sobre um prato do dia a dia com mais cor e variedade" fetchPriority="high" />
+                <img src="assets/feed-editorial-03.webp" alt="Arte do pack sobre combinações de cardápio para a semana" fetchPriority="high" />
               </div>
               <p className="hero-copy">
                 Artes, legendas e roteiros de Stories criados para nutricionistas. Você ajusta cores, fotos e textos no
