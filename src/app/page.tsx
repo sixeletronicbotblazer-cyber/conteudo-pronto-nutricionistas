@@ -17,6 +17,42 @@ const OFFER: Record<"starter" | "final" | "upgrade", { checkoutUrl: string | nul
   upgrade: { checkoutUrl: "https://pay.cakto.com.br/yo6vjof" },
 };
 
+/* ============================================================
+   META PIXEL — eventos da página de vendas
+   O código-base (init + PageView + ViewContent) fica no <head>
+   do layout. Aqui ficam apenas os cliques que abrem o checkout.
+   ============================================================ */
+const PIXEL_BASE = {
+  content_name: "Conteúdo Pronto para Nutricionistas",
+  content_ids: ["conteudo_pronto_nutricionistas"],
+};
+
+/* Evento personalizado: apenas no clique que abre o checkout da Cakto */
+const trackCheckoutClick = (plan: "Starter" | "Final", value: number) => {
+  const fbq = (window as Window & { fbq?: (...args: unknown[]) => void }).fbq;
+  if (typeof fbq !== "function") return;
+  fbq("trackCustom", "NutriCheckoutClick", { ...PIXEL_BASE, plan, value, currency: "BRL" });
+};
+
+/* Repassa os parâmetros da visita (src, UTMs) ao checkout e marca o plano
+   (sck) sem apagar o que o link da Cakto já tiver (links de afiliado). */
+const checkoutUrlWithParams = (url: string, plan: "starter" | "final" | "upgrade") => {
+  try {
+    const target = new URL(url);
+    const visit = new URLSearchParams(window.location.search);
+    ["src", "utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content"].forEach((k) => {
+      const v = visit.get(k);
+      if (v && !target.searchParams.has(k)) target.searchParams.set(k, v);
+    });
+    if (!target.searchParams.has("sck")) {
+      target.searchParams.set("sck", plan === "starter" ? "nutri_starter" : "nutri_final");
+    }
+    return target.toString();
+  } catch {
+    return url;
+  }
+};
+
 /* Artes do carrossel "Estas são as artes reais" */
 const FEED_IMAGES = [
   "feed-1.webp", "feed-3.webp", "feed-5.webp", "feed-7.webp", "feed-9.webp",
@@ -176,7 +212,10 @@ export default function NutriSalesPage() {
   const checkout = (type: keyof typeof OFFER) => {
     const url = OFFER[type].checkoutUrl;
     if (url) {
-      window.location.assign(url);
+      if (type === "starter") trackCheckoutClick("Starter", 19.9);
+      else if (type === "final") trackCheckoutClick("Final", 47.9);
+      else trackCheckoutClick("Final", 34.9); // Final por R$ 34,90 no modal de recuperação
+      window.location.assign(checkoutUrlWithParams(url, type));
     } else {
       const dialog = dialogRef.current;
       if (!dialog) return;
