@@ -83,7 +83,7 @@ const COMMENTS: Array<{ name: string; city: string; quote: string }> = [
 
 /* Seletores de reveal (iguais ao script original) */
 const RV_SEL =
-  ".pain h2,.pain-grid span,.pain-note,.section-kicker,.section-sub,.preview .button,.access .button,.workspace,.phone-grid figure,.reels-mini,.how-step,.core-card,.bonus-item,.value-list>div,.value-end,.offer-hl,.plan,.access-list>div,.guarantee-card,.faq details,.final-cta";
+  ".pain h2,.pain-grid span,.pain-note,.section-kicker,.section-sub,.preview .button,.access .button,.workspace,.phone-grid figure,.reels-mini,.how-step,.core-card,.bonus-item,.value-list>div,.value-end,.plan,.access-list>div,.guarantee-card,.faq details,.final-cta";
 const STAG = [0, 70, 130, 180, 220, 250];
 
 export default function NutriSalesPage() {
@@ -566,30 +566,6 @@ export default function NutriSalesPage() {
           {/* Oferta */}
           <section className="offer section" id="oferta">
             <div className="inner">
-              <span className="eyebrow section-kicker">Escolha o seu pacote</span>
-              <h2 className="section-title">
-                Comece pelo essencial ou <span className="accent">leve tudo por R$&nbsp;28 a mais.</span>
-              </h2>
-              <p className="section-sub">Starter para começar. Final para ter feed, carrosséis, Reels e bônus no mesmo lugar.</p>
-              <div className="offer-hl">
-                <p className="offer-hl-lead">Artes prontas para você adaptar. Mais opções para manter seu perfil ativo.</p>
-                <span className="offer-hl-tag">★ Bônus do pacote Final</span>
-                <div className="offer-stats">
-                  <div>
-                    <span className="num">★ +45</span>
-                    <span className="lbl">artes extras para Feed</span>
-                  </div>
-                  <div>
-                    <span className="num">★ +45</span>
-                    <span className="lbl">artes extras para Stories</span>
-                  </div>
-                  <div>
-                    <span className="num">★ +20</span>
-                    <span className="lbl">artes prontas para Carrosséis</span>
-                  </div>
-                </div>
-                <p className="offer-hl-sum">110 artes bônus em diferentes formatos.</p>
-              </div>
               <div className="plans">
                 <article className="plan featured">
                   <div className="plan-head">
