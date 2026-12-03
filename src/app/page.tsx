@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import "./nutri.css";
 
 /* ============================================================
@@ -8,34 +8,30 @@ import "./nutri.css";
    Troque qualquer URL abaixo e a página inteira passa a usar
    o novo link automaticamente (planos + oferta de recuperação).
    ============================================================ */
-const CHECKOUT_LINKS = {
+const OFFER: Record<"starter" | "final" | "upgrade", { checkoutUrl: string | null }> = {
   // Pacote Starter — R$ 19,90
-  starter: "https://pay.cakto.com.br/ftof3nb",
+  starter: { checkoutUrl: "https://pay.cakto.com.br/ftof3nb" },
   // Pacote Final — R$ 47,90
-  final: "https://pay.cakto.com.br/3abb5c5_1369754",
+  final: { checkoutUrl: "https://pay.cakto.com.br/3abb5c5_1369754" },
   // Final com condição especial (oferta de recuperação) — R$ 34,90
-  upgrade: "https://pay.cakto.com.br/yo6vjof",
+  upgrade: { checkoutUrl: "https://pay.cakto.com.br/yo6vjof" },
 };
 
-/* Artes do carrossel de preview (feed) — versões em alta qualidade (1080×1350) */
+/* Artes do carrossel "Estas são as artes reais" */
 const FEED_IMAGES = [
-  "hq-feed-1.webp",
-  "hq-feed-2.webp",
-  "hq-feed-3.webp",
-  "hq-feed-4.webp",
-  "hq-feed-5.webp",
-  "hq-feed-6.webp",
-  "hq-feed-7.webp",
+  "feed-1.webp", "feed-3.webp", "feed-5.webp", "feed-7.webp", "feed-9.webp",
+  "feed-11.webp", "feed-13.webp", "feed-15.webp", "feed-17.webp", "feed-19.webp",
+  "feed-21.webp", "feed-23.webp", "feed-25.webp", "feed-27.webp",
 ];
 
 /* Os 6 bônus do pacote Final */
-const BONUSES: Array<{ img: string; title: string; description: string }> = [
-  { img: "v5-cover-3.webp", title: "+45 artes para feed e carrossel", description: "Mais opções de publicação para variar o feed." },
-  { img: "v5-cover-4.webp", title: "+20 artes para carrosséis", description: "Sequências extras para desenvolver assuntos em etapas." },
-  { img: "v5-cover-5.webp", title: "Calendário de Conteúdo", description: "Uma base para planejar o que postar ao longo do período." },
-  { img: "v5-cover-6.webp", title: "Organizador de Feed", description: "Ajuda para distribuir as artes com harmonia no perfil." },
-  { img: "v5-cover-7.webp", title: "Guia Paleta de Cores", description: "Referência para escolher e combinar as cores do conteúdo." },
-  { img: "v5-cover-8.webp", title: "eBook", description: "Leitura complementar incluída no pacote." },
+const BONUSES: Array<{ img: string; title: string; desc: string }> = [
+  { img: "v5-cover-3.webp", title: "+45 artes para feed e carrossel", desc: "Mais opções para variar o feed sem repetir o visual." },
+  { img: "v5-cover-4.webp", title: "+20 artes para carrosséis", desc: "Sequências extras para desenvolver assuntos em etapas." },
+  { img: "v5-cover-5.webp", title: "Calendário de Conteúdo", desc: "Uma base para planejar o que postar." },
+  { img: "v5-cover-6.webp", title: "Organizador de Feed", desc: "Ajuda para distribuir as artes com harmonia no perfil." },
+  { img: "v5-cover-7.webp", title: "Guia Paleta de Cores", desc: "Referência para escolher e combinar cores." },
+  { img: "v5-cover-8.webp", title: "eBook complementar", desc: "Leitura complementar incluída no pacote." },
 ];
 
 /* Comentários de clientes */
@@ -48,53 +44,170 @@ const COMMENTS: Array<{ name: string; city: string; quote: string }> = [
   { name: "Patrícia", city: "Salvador", quote: "A organização dos formatos facilita escolher o que publicar." },
 ];
 
+/* Seletores de reveal (iguais ao script original) */
+const RV_SEL =
+  ".pain h2,.pain-grid span,.pain-note,.section-kicker,.section-sub,.preview .button,.access .button,.workspace,.phone-grid figure,.reels-mini,.how-step,.core-card,.bonus-item,.value-list>div,.value-end,.plan,.access-list>div,.guarantee-card,.faq details,.final-cta";
+const STAG = [0, 70, 130, 180, 220, 250];
+
 export default function NutriSalesPage() {
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const [showStickyCta, setShowStickyCta] = useState(false);
+  const statusRef = useRef<HTMLParagraphElement>(null);
 
-  /* CTA fixo mobile: aparece após o hero, some na seção de ofertas */
+  /* ---------- Motion: inicialização (idêntica ao script original) ---------- */
   useEffect(() => {
-    const onScroll = () => {
-      const hero = document.querySelector<HTMLElement>(".hero");
-      const offer = document.getElementById("oferta");
-      if (!hero || !offer) return;
-      const pastHero = hero.getBoundingClientRect().bottom < 0;
-      const offerRect = offer.getBoundingClientRect();
-      const offerVisible = offerRect.top < window.innerHeight * 0.75 && offerRect.bottom > 0;
-      setShowStickyCta(pastHero && !offerVisible);
+    /* títulos palavra a palavra */
+    const splitWords = (el: Element) => {
+      const label = el.textContent?.replace(/\s+/g, " ").trim() || "";
+      let i = 0;
+      const walk = (node: Node) => {
+        [...node.childNodes].forEach((n) => {
+          if (n.nodeType === 3) {
+            const frag = document.createDocumentFragment();
+            n.textContent?.split(/(\s+)/).forEach((p) => {
+              if (!p) return;
+              if (/^\s+$/.test(p)) {
+                frag.appendChild(document.createTextNode(" "));
+              } else {
+                const w = document.createElement("span");
+                w.className = "w";
+                w.setAttribute("aria-hidden", "true");
+                const wi = document.createElement("span");
+                wi.className = "wi";
+                wi.style.setProperty("--i", String(Math.min(i++, 14)));
+                wi.textContent = p;
+                w.appendChild(wi);
+                frag.appendChild(w);
+              }
+            });
+            n.replaceWith(frag);
+          } else if (n.nodeType === 1) walk(n);
+        });
+      };
+      walk(el);
+      el.setAttribute("aria-label", label);
+      el.classList.add("split");
     };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+
+    const heroH1 = document.querySelector(".hero h1");
+    if (heroH1) splitWords(heroH1);
+    requestAnimationFrame(() => requestAnimationFrame(() => heroH1?.classList.add("in")));
+    document.querySelectorAll(".section-title").forEach(splitWords);
+
+    /* reveal de blocos com atraso não uniforme */
+    const rv = [...document.querySelectorAll(RV_SEL)];
+    rv.forEach((el) => {
+      const sibs = [...(el.parentElement?.children || [])].filter((c) => (c as Element).matches?.(RV_SEL));
+      el.style.setProperty("--d", STAG[Math.min(sibs.indexOf(el), STAG.length - 1)] + "ms");
+      el.classList.add("rv");
+    });
+
+    const io = new IntersectionObserver(
+      (es) =>
+        es.forEach((e) => {
+          if (!e.isIntersecting) return;
+          const el = e.target;
+          io.unobserve(el);
+          el.classList.add("in");
+          if (el.matches(".section,.pain")) el.classList.add("seen");
+          if (el.classList.contains("rv")) {
+            const done = (ev: TransitionEvent) => {
+              if (ev.target === el && ev.propertyName === "opacity") {
+                el.classList.remove("rv");
+                el.removeEventListener("transitionend", done as EventListener);
+              }
+            };
+            el.addEventListener("transitionend", done as EventListener);
+          }
+        }),
+      { threshold: 0.05, rootMargin: "0px 0px -5% 0px" }
+    );
+    [...rv, ...document.querySelectorAll(".section-title,.section,.pain")].forEach((el) => io.observe(el));
+
+    /* marquees pausam fora da tela */
+    const mq = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle("off", !e.isIntersecting)));
+    document.querySelectorAll(".marquee").forEach((m) => mq.observe(m));
+
+    return () => {
+      io.disconnect();
+      mq.disconnect();
+    };
   }, []);
 
-  const openUpgradeDialog = () => {
-    dialogRef.current?.showModal();
-  };
+  /* ---------- Sticky + progresso de leitura ---------- */
+  useEffect(() => {
+    const sticky = document.getElementById("sticky");
+    const hero = document.getElementById("inicio");
+    const offerSection = document.getElementById("oferta");
+    const bar = document.getElementById("progress");
+    let ticking = false;
 
-  const goToCheckout = (type: keyof typeof CHECKOUT_LINKS) => {
-    const url = CHECKOUT_LINKS[type];
-    if (url) window.location.assign(url);
+    const onScroll = () => {
+      if (!sticky || !hero || !offerSection || !bar) return;
+      const h = document.documentElement.scrollHeight - innerHeight;
+      bar.style.transform = "scaleX(" + (h > 0 ? Math.min(1, scrollY / h) : 0) + ")";
+      if (innerHeight + scrollY >= document.documentElement.scrollHeight - 60) {
+        document.querySelectorAll(".rv:not(.in)").forEach((el) => el.classList.add("in"));
+      }
+      sticky.classList.toggle(
+        "show",
+        hero.getBoundingClientRect().bottom < 0 && offerSection.getBoundingClientRect().top > innerHeight * 0.75
+      );
+      ticking = false;
+    };
+
+    const onScrollRaf = () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(onScroll);
+      }
+    };
+
+    onScroll();
+    addEventListener("scroll", onScrollRaf, { passive: true });
+    addEventListener("resize", onScroll);
+    return () => {
+      removeEventListener("scroll", onScrollRaf);
+      removeEventListener("resize", onScroll);
+    };
+  }, []);
+
+  /* ---------- Checkout ---------- */
+  const checkout = (type: keyof typeof OFFER) => {
+    const url = OFFER[type].checkoutUrl;
+    if (url) {
+      window.location.assign(url);
+    } else {
+      const dialog = dialogRef.current;
+      if (!dialog) return;
+      if (statusRef.current) {
+        statusRef.current.textContent =
+          "Link da Cakto para " +
+          (type === "starter" ? "Starter" : type === "final" ? "Final" : "Final por R$ 34,90") +
+          " ainda não configurado.";
+      }
+      if (!dialog.open) dialog.showModal();
+    }
   };
 
   const handleStarterClick = (e: React.MouseEvent) => {
     e.preventDefault();
-    openUpgradeDialog();
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (statusRef.current) statusRef.current.textContent = "Links de pagamento pendentes de configuração.";
+    dialog.showModal();
   };
 
   const handleFinalClick = (e: React.MouseEvent) => {
     e.preventDefault();
-    goToCheckout("final");
+    checkout("final");
   };
 
   const handleAcceptUpgrade = (e: React.MouseEvent) => {
     e.preventDefault();
-    goToCheckout("upgrade");
+    checkout("upgrade");
   };
 
-  const handleKeepStarter = () => {
-    goToCheckout("starter");
-  };
+  const handleKeepStarter = () => checkout("starter");
 
   const handleDialogBackdrop = (e: React.MouseEvent<HTMLDialogElement>) => {
     if (e.target === dialogRef.current) dialogRef.current?.close();
@@ -102,276 +215,518 @@ export default function NutriSalesPage() {
 
   return (
     <>
-      <main>
-        {/* Hero */}
-        <section className="hero">
-          <div className="wrap hero-short">
-            <span className="label">Conteúdo digital para nutricionistas</span>
-            <h1>
-              Seu Instagram com conteúdo pronto para <span className="accent">adaptar e publicar.</span>
-            </h1>
-            <div className="hero-stage" aria-hidden="true">
-              <img src="assets/hq-feed-2.webp" alt="" />
-              <img src="assets/hq-feed-5.webp" alt="" />
-              <img src="assets/hq-feed-7.webp" alt="" />
+      <div className="progress" id="progress" aria-hidden="true" />
+      <div className="site">
+        <main>
+          {/* Hero */}
+          <section className="hero" id="inicio">
+            <div className="inner">
+              <span className="eyebrow light">Conteúdo pronto para nutricionistas</span>
+              <h1>
+                Chega de abrir o Canva sem saber o que postar. <em>Escolha a pauta, ajuste e publique.</em>
+              </h1>
+              <div className="fan" aria-label="Exemplos das artes para feed">
+                <img src="assets/feed-5.webp" alt="Arte do pack sobre compulsão alimentar" fetchPriority="high" />
+                <img src="assets/feed-1.webp" alt="Arte do pack sobre café da manhã" fetchPriority="high" />
+                <img src="assets/feed-17.webp" alt="Arte do pack sobre alimentação e humor" fetchPriority="high" />
+              </div>
+              <p className="hero-copy">
+                Artes, legendas e roteiros de Stories criados para nutricionistas. Você ajusta cores, fotos e textos no
+                Canva e publica com a sua marca. A partir de <b>R$&nbsp;19,90</b>, pagamento único.
+              </p>
+              <div className="hero-actions">
+                <a className="button gold" href="#por-dentro">
+                  Ver as artes por dentro <span className="arr down" aria-hidden="true">↓</span>
+                </a>
+              </div>
+              <div className="hero-trust">
+                <span>Editável no Canva</span>
+                <span>Legendas incluídas</span>
+                <span>Sem mensalidade</span>
+                <span>Garantia de 7 dias</span>
+              </div>
             </div>
-            <p>
-              Sem tempo ou ideias para criar posts? Receba artes, legendas e roteiros prontos para editar no Canva,
-              colocar sua identidade e publicar com mais rapidez.
-            </p>
-            <a className="button" href="#por-dentro">
-              Veja o material por dentro
-            </a>
-            <div className="hero-points">
-              <span>✓ Acesso digital</span>
-              <span>✓ Edite no Canva</span>
-              <span>✓ Garantia de 7 dias</span>
-            </div>
-          </div>
-        </section>
+          </section>
 
-        {/* Preview — carrossel automático */}
-        <section className="section preview" id="por-dentro">
-          <div className="section-head wrap">
-            <span className="label">Veja antes de escolher</span>
-            <h2>
-              Assim são as <span className="accent">artes por dentro.</span>
-            </h2>
-            <p>Veja exemplos de posts por dentro. Troque fotos, cores, textos e adapte as legendas ao seu atendimento.</p>
-          </div>
-          <div className="marquee" aria-label="Carrossel contínuo de artes para feed">
-            <div className="track">
-              {[...FEED_IMAGES, ...FEED_IMAGES].map((file, i) => (
-                <div className="post" key={`post-${i}`}>
-                  { }
-                  <img src={`assets/${file}`} alt={`Arte para feed ${(i % FEED_IMAGES.length) + 1}`} loading="lazy" />
-                </div>
-              ))}
+          {/* Dor */}
+          <section className="pain">
+            <div className="inner">
+              <h2>Você estudou para atender pacientes, não para virar designer.</h2>
+              <div className="pain-grid">
+                <span>O que postar hoje?</span>
+                <span>Arte do zero toda semana</span>
+                <span>Legenda que nunca fica pronta</span>
+              </div>
+              <p className="pain-note">Essas três tarefas roubam a hora que deveria ser sua. Aqui, elas já chegam resolvidas.</p>
             </div>
-          </div>
-          <div className="center">
-            <a href="#oferta" className="button">
-              Escolher meu pacote
-            </a>
-          </div>
-        </section>
+          </section>
 
-        {/* O que você recebe */}
-        <section className="section quick">
-          <div className="wrap">
-            <div className="section-head">
-              <span className="label">O que você recebe</span>
-              <h2>
-                Escolha uma arte, <span className="accent">personalize e publique.</span>
+          {/* Preview */}
+          <section className="preview section" id="por-dentro">
+            <div className="inner">
+              <span className="eyebrow section-kicker">Veja antes de comprar</span>
+              <h2 className="section-title">
+                Estas são as artes reais. <span className="accent">Sem surpresa depois.</span>
               </h2>
+              <p className="section-sub">Páginas reais do pack de feed, prontas para você personalizar no Canva.</p>
             </div>
-            <div className="quick-grid">
-              <article>
-                { }
-                <img src="assets/v5-cover-1.webp" alt="Conteúdo Pronto para Nutricionistas: artes e legendas" loading="lazy" />
-                <h3>Conteúdo Pronto para Nutricionistas</h3>
-                <p>
-                  Artes e legendas como ponto de partida. Personalize fotos, cores e textos no Canva; o Final libera mais
-                  formatos.
-                </p>
-              </article>
-              <article>
-                { }
-                <img src="assets/v5-cover-2.webp" alt="Stories Prontos para Nutricionistas: roteiros em PDF" loading="lazy" />
-                <h3>Stories Prontos para Nutricionistas</h3>
-                <p>Roteiros em PDF para você saber o que dizer e manter a conversa com seu público.</p>
-              </article>
-            </div>
-          </div>
-        </section>
-
-        {/* 6 bônus */}
-        <section className="section bonus">
-          <div className="wrap">
-            <div className="bonus-number" aria-hidden="true">
-              6
-            </div>
-            <div className="bonus-intro">
-              <span className="bonus-kicker">EXCLUSIVOS DO PACOTE FINAL</span>
-              <h2>
-                Mais <span className="accent">6 bônus</span> para você publicar com variedade e manter tudo organizado.
-              </h2>
-              <p>Além das artes, roteiros e demais formatos, o Final libera cada um destes materiais:</p>
-            </div>
-            <div className="bonus-stack">
-              {BONUSES.map((bonus, i) => (
-                <article className="bonus-row" key={bonus.title}>
-                  { }
-                  <img src={`assets/${bonus.img}`} alt={`Capa ${bonus.title}`} loading="lazy" />
-                  <div className="bonus-row-copy">
-                    <span>BÔNUS {String(i + 1).padStart(2, "0")}</span>
-                    <h3>{bonus.title}</h3>
-                    <p>{bonus.description}</p>
+            <div className="marquee" aria-label="Exemplos de posts em movimento">
+              <div className="track">
+                {[...FEED_IMAGES, ...FEED_IMAGES].map((file, i) => (
+                  <div className="post" key={`post-${i}`}>
+                    { }
+                    <img src={`assets/${file}`} alt={`Exemplo de arte para feed ${(i % FEED_IMAGES.length) + 1}`} loading="lazy" />
                   </div>
-                </article>
-              ))}
+                ))}
+              </div>
             </div>
-          </div>
-        </section>
+            <div className="inner">
+              <a className="button" href="#oferta">
+                Quero escolher meu pacote <span className="arr" aria-hidden="true">→</span>
+              </a>
+            </div>
+          </section>
 
-        {/* Prova social — carrossel automático */}
-        <section className="section proof">
-          <div className="section-head wrap">
-            <span className="label">Experiências de clientes</span>
-            <h2>
-              Quem recebeu <span className="accent">conta.</span>
+          {/* Dentro do material */}
+          <section className="access section" id="canva">
+            <div className="inner">
+              <span className="eyebrow section-kicker">Dentro do material</span>
+              <h2 className="section-title">
+                É simples assim: <span className="accent">abre, troca e publica.</span>
+              </h2>
+              <p className="section-sub">
+                Veja o pack aberto no Canva, escolha a arte e ajuste cores, fotos e textos para o seu perfil. Os vídeos
+                abaixo mostram o material real em uso.
+              </p>
+              <div className="workspace">
+                { }
+                <img
+                  src="assets/canva-macbook.webp"
+                  alt="Pack de carrosséis aberto no Canva, com páginas e editor visíveis"
+                  loading="lazy"
+                />
+                <div className="workspace-note">
+                  <b>Uma base pronta para a sua marca</b>
+                  <span>Artes e sequências editáveis. Você decide o que manter e o que personalizar.</span>
+                </div>
+              </div>
+              <div className="phone-grid">
+                <figure>
+                  <video
+                    autoPlay
+                    muted
+                    loop
+                    playsInline
+                    preload="none"
+                    poster="assets/canva-feed-poster.webp"
+                    aria-label="Gravação do pack aberto no Canva no celular"
+                  >
+                    <source src="assets/canva-feed.mp4" type="video/mp4" />
+                  </video>
+                  <figcaption>Veja as artes e legendas no celular</figcaption>
+                </figure>
+                <figure>
+                  <video
+                    autoPlay
+                    muted
+                    loop
+                    playsInline
+                    preload="none"
+                    poster="assets/canva-roteiros-poster.webp"
+                    aria-label="Gravação da edição de uma página no Canva no celular"
+                  >
+                    <source src="assets/canva-roteiros.mp4" type="video/mp4" />
+                  </video>
+                  <figcaption>Abra uma página e personalize</figcaption>
+                </figure>
+              </div>
+              <div className="reels-mini">
+                <video
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                  preload="none"
+                  poster="assets/reels-exemplo-poster.webp"
+                  aria-label="Exemplo do arquivo de Reels"
+                >
+                  <source src="assets/reels-exemplo.mp4" type="video/mp4" />
+                </video>
+                <div>
+                  <span className="eyebrow">Também no Final</span>
+                  <h3>Arquivo de Reels</h3>
+                  <p>Exemplo do formato vertical incluído no pacote completo.</p>
+                </div>
+              </div>
+              <a className="button" href="#oferta">
+                Ver pacotes e preços <span className="arr" aria-hidden="true">→</span>
+              </a>
+            </div>
+          </section>
+
+          {/* 3 passos */}
+          <section className="how section">
+            <div className="inner">
+              <span className="eyebrow section-kicker">3 passos</span>
+              <h2 className="section-title">
+                Do tema ao post publicado, <span className="accent">sem partir do zero.</span>
+              </h2>
+              <div className="how-list">
+                <div className="how-step">
+                  <b>01</b>
+                  <div>
+                    <strong>Escolha o tema</strong>
+                    <p>Ache a pauta que combina com o que você quer comunicar hoje.</p>
+                  </div>
+                </div>
+                <div className="how-step">
+                  <b>02</b>
+                  <div>
+                    <strong>Ajuste no Canva</strong>
+                    <p>Troque fotos, cores e textos. Adapte a legenda ao seu atendimento.</p>
+                  </div>
+                </div>
+                <div className="how-step">
+                  <b>03</b>
+                  <div>
+                    <strong>Publique com a sua cara</strong>
+                    <p>Poste no seu ritmo, com a identidade do seu consultório.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* O que você recebe */}
+          <section className="core section">
+            <div className="inner">
+              <span className="eyebrow section-kicker">O que você recebe</span>
+              <h2 className="section-title">
+                Artes, legendas e roteiros <span className="accent">para nunca mais começar do zero.</span>
+              </h2>
+              <p className="section-sub">Use os temas como estão ou adapte para a sua especialidade. Tudo já vem organizado.</p>
+              <div className="core-grid">
+                <article className="core-card">
+                  <span className="core-tag">Feed no Canva</span>
+                  <h3>Conteúdo Pronto para Nutricionistas</h3>
+                  { }
+                  <img src="assets/v5-cover-1.webp" alt="Capa Conteúdo Pronto para Nutricionistas" loading="lazy" />
+                  <p>
+                    <strong>Seu feed pronto para ganhar a sua marca.</strong> Pautas, artes e legendas de apoio organizadas
+                    para você adaptar.
+                  </p>
+                  <ul className="core-points">
+                    <li>Artes editáveis: troque foto, cor, fonte e texto</li>
+                    <li>Legendas de apoio para cada pauta</li>
+                    <li>Aulas para baixar e editar</li>
+                  </ul>
+                </article>
+                <article className="core-card">
+                  <span className="core-tag">Roteiros em PDF</span>
+                  <h3>Stories Prontos para Nutricionistas</h3>
+                  { }
+                  <img src="assets/v5-cover-2.webp" alt="Capa Stories Prontos para Nutricionistas" loading="lazy" />
+                  <p>
+                    <strong>Saiba o que falar nos Stories.</strong> Um PDF com temas e textos para você adaptar ao seu
+                    jeito e ao seu público.
+                  </p>
+                  <ul className="core-points">
+                    <li>Roteiros prontos para conversar com seus seguidores</li>
+                    <li>Temas pensados para nutricionistas</li>
+                    <li>Textos que você ajusta à sua abordagem</li>
+                  </ul>
+                </article>
+              </div>
+            </div>
+          </section>
+
+          {/* 6 bônus */}
+          <section className="bonus section">
+            <div className="inner">
+              <div className="bonus-mark" aria-hidden="true">
+                6
+              </div>
+              <span className="eyebrow light section-kicker">Exclusivos do pacote Final</span>
+              <h2 className="section-title">
+                Leve também <span className="accent">6 bônus</span> para variar o feed e planejar o mês.
+              </h2>
+              <p className="section-sub">Do calendário ao eBook, tudo para você publicar com mais constância.</p>
+              <div className="bonus-list">
+                {BONUSES.map((b, i) => (
+                  <article className="bonus-item" key={b.title}>
+                    { }
+                    <img src={`assets/${b.img}`} alt={`Capa ${b.title}`} loading="lazy" />
+                    <div>
+                      <span>BÔNUS {String(i + 1).padStart(2, "0")}</span>
+                      <h3>{b.title}</h3>
+                      <p>{b.desc}</p>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* Depoimentos */}
+          <section className="proof section">
+            <span className="eyebrow section-kicker">Experiências de clientes</span>
+            <h2 className="section-title">
+              Quem já usou <span className="accent">conta como foi.</span>
             </h2>
-          </div>
-          <div className="marquee" aria-label="Comentários de clientes">
-            <div className="proof-track">
-              {[...COMMENTS, ...COMMENTS].map((c, i) => (
-                <article className="proof-card" key={`proof-${i}`}>
-                  <span className="stars" aria-label="Cinco estrelas">
-                    ★★★★★
-                  </span>
-                  <blockquote>“{c.quote}”</blockquote>
-                  <b>
-                    {c.name} · {c.city}
-                  </b>
+            <div className="marquee" aria-label="Depoimentos em movimento">
+              <div className="proof-track">
+                {[...COMMENTS, ...COMMENTS].map((c, i) => (
+                  <article className="proof-card" key={`proof-${i}`}>
+                    <span className="stars" aria-label="Cinco estrelas">
+                      ★★★★★
+                    </span>
+                    <blockquote>“{c.quote}”</blockquote>
+                    <b>
+                      {c.name} · {c.city}
+                    </b>
+                  </article>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* Valor */}
+          <section className="value section">
+            <div className="inner">
+              <span className="eyebrow section-kicker">O que você ganha de volta</span>
+              <h2 className="section-title">
+                Menos tempo criando. <span className="accent">Mais tempo para os seus pacientes.</span>
+              </h2>
+              <p className="section-sub">
+                Hoje, cada post pede pauta, arte e legenda. Aqui os três já têm um ponto de partida, e você só adapta.
+              </p>
+              <div className="value-list">
+                <div>
+                  <span>01</span>
+                  <strong>Fim da página em branco</strong>
+                  <p>Escolha uma pauta pronta em vez de começar do zero.</p>
+                </div>
+                <div>
+                  <span>02</span>
+                  <strong>Feed com a sua identidade</strong>
+                  <p>Personalize os modelos no Canva e mantenha o visual consistente.</p>
+                </div>
+                <div>
+                  <span>03</span>
+                  <strong>Mais formatos para variar</strong>
+                  <p>No Final, você ainda recebe carrosséis, Reels, destaques e 6 bônus.</p>
+                </div>
+              </div>
+              <p className="value-end">
+                A partir de <b>R$&nbsp;19,90</b>, pagamento único. Sem mensalidade.
+              </p>
+            </div>
+          </section>
+
+          {/* Oferta */}
+          <section className="offer section" id="oferta">
+            <div className="inner">
+              <span className="eyebrow section-kicker">Escolha o seu pacote</span>
+              <h2 className="section-title">
+                Comece pelo essencial ou <span className="accent">leve tudo por R$&nbsp;28 a mais.</span>
+              </h2>
+              <p className="section-sub">Starter para começar. Final para ter feed, carrosséis, Reels e bônus no mesmo lugar.</p>
+              <div className="plans">
+                <article className="plan featured">
+                  <div className="plan-head">
+                    <span className="eyebrow">Melhor custo-benefício</span>
+                  </div>
+                  <h3>Final</h3>
+                  <p className="plan-intro">Tudo do Starter, mais carrosséis, Reels, destaques e 6 bônus.</p>
+                  <div className="plan-art">
+                    { }
+                    <img src="assets/v6-final.webp" alt="Composição do pacote Final" loading="lazy" />
+                  </div>
+                  <ul>
+                    <li>Feed com legendas e roteiros de Stories</li>
+                    <li>Carrosséis, destaques e arquivo de Reels</li>
+                    <li>Aulas para baixar e editar</li>
+                    <li>+45 artes para feed e carrossel</li>
+                    <li>+20 artes para carrosséis</li>
+                    <li>Calendário de Conteúdo</li>
+                    <li>Organizador de Feed</li>
+                    <li>Guia Paleta de Cores</li>
+                    <li>eBook complementar</li>
+                  </ul>
+                  <div className="price">
+                    <small>Pagamento único</small>R$&nbsp;47,90
+                  </div>
+                  <p className="anchor">Menos de R$&nbsp;0,75 por arte, contando só as +45 e +20 dos bônus.</p>
+                  <a className="button" href={OFFER.final.checkoutUrl ?? "#"} data-checkout="final" onClick={handleFinalClick}>
+                    Quero o Final por R$&nbsp;47,90 <span className="arr" aria-hidden="true">→</span>
+                  </a>
+                  <p className="micro">Sem mensalidade · Acesso digital · Garantia de 7 dias</p>
                 </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Oferta */}
-        <section className="section offer" id="oferta">
-          <div className="wrap">
-            <div className="section-head">
-              <span className="label">Escolha o seu pacote</span>
-              <h2>
-                Comece com o essencial ou <span className="accent">leve a coleção completa.</span>
-              </h2>
-            </div>
-            <div className="plans">
-              <article className="plan">
-                <span className="label">Essencial</span>
-                <h3>Starter</h3>
-                <p>Feed + roteiros de Stories para começar.</p>
-                <div className="plan-art plan-art-v6">
-                  { }
-                  <img
-                    src="assets/v6-starter.webp"
-                    alt="Composição visual do pacote Starter para nutricionistas"
-                    loading="lazy"
-                  />
-                </div>
-                <ul>
-                  <li>Artes para feed com legendas</li>
-                  <li>Roteiros de Stories em PDF</li>
-                  <li>Aulas para baixar e editar</li>
-                </ul>
-                <div className="price">R$ 19,90</div>
-                <a href={CHECKOUT_LINKS.starter} className="button" onClick={handleStarterClick}>
-                  Quero o Starter
-                </a>
-                <p className="micro">Pagamento único · Acesso digital</p>
-              </article>
-
-              <article className="plan featured">
-                <span className="label">Mais escolhido</span>
-                <h3>Final</h3>
-                <p>Todos os formatos + 6 bônus.</p>
-                <div className="plan-art plan-art-v6">
-                  { }
-                  <img src="assets/v6-final.webp" alt="Composição visual do pacote Final para nutricionistas" loading="lazy" />
-                </div>
-                <ul>
-                  <li>Feed com legendas + roteiros de Stories</li>
-                  <li>Carrosséis, destaques e arquivo de Reels</li>
-                  <li>Aulas para baixar e editar</li>
-                  <li>+45 artes para feed e carrossel</li>
-                  <li>+20 artes para carrosséis</li>
-                  <li>Calendário de Conteúdo</li>
-                  <li>Organizador de Feed</li>
-                  <li>Guia Paleta de Cores</li>
-                  <li>eBook complementar</li>
-                </ul>
-                <div className="price">R$ 47,90</div>
-                <a href={CHECKOUT_LINKS.final} className="button" onClick={handleFinalClick}>
-                  Quero o Final
-                </a>
-                <p className="micro">Pagamento único · Acesso digital</p>
-              </article>
-            </div>
-          </div>
-        </section>
-
-        {/* Garantia */}
-        <section className="section guarantee">
-          <div className="wrap">
-            <div className="guarantee-card">
-              <div className="seal" aria-hidden="true">
-                <span>Garantia</span>
-                <b>7</b>
-                <span>dias</span>
-              </div>
-              <div>
-                <span className="label">Compre com tranquilidade</span>
-                <h2>
-                  Garantia de <span className="accent">7 dias.</span>
-                </h2>
-                <p>
-                  Conheça os materiais. Se não forem para você, solicite o reembolso em até 7 dias após a compra, conforme
-                  as condições do checkout.
-                </p>
+                <article className="plan">
+                  <div className="plan-head">
+                    <span className="eyebrow">Essencial</span>
+                  </div>
+                  <h3>Starter</h3>
+                  <p className="plan-intro">O essencial para publicar com menos esforço.</p>
+                  <div className="plan-art">
+                    { }
+                    <img src="assets/v6-starter.webp" alt="Composição do pacote Starter" loading="lazy" />
+                  </div>
+                  <ul>
+                    <li>Artes para feed com legendas</li>
+                    <li>Roteiros de Stories em PDF</li>
+                    <li>Aulas para baixar e editar</li>
+                    <li className="no">Sem carrosséis, Reels, destaques e bônus</li>
+                  </ul>
+                  <div className="price">
+                    <small>Pagamento único</small>R$&nbsp;19,90
+                  </div>
+                  <a className="button ghost" href={OFFER.starter.checkoutUrl ?? "#"} data-checkout="starter" onClick={handleStarterClick}>
+                    Começar com o Starter
+                  </a>
+                  <p className="micro">Sem mensalidade · Acesso digital · Garantia de 7 dias</p>
+                </article>
               </div>
             </div>
-          </div>
-        </section>
+          </section>
 
-        {/* FAQ */}
-        <section className="section faq">
-          <div className="wrap">
-            <div className="section-head">
-              <h2>
-                Dúvidas <span className="accent">frequentes.</span>
+          {/* Depois da compra */}
+          <section className="access-steps section">
+            <div className="inner">
+              <span className="eyebrow section-kicker">Depois da compra</span>
+              <h2 className="section-title">
+                Compra feita? <span className="accent">Abra o e-mail e comece a adaptar.</span>
               </h2>
+              <div className="access-list">
+                <div>
+                  <span className="access-icon" aria-hidden="true">✉</span>
+                  <div>
+                    <strong>01 · Confira o e-mail da compra</strong>
+                    <p>A confirmação e as instruções chegam ao endereço informado no checkout.</p>
+                  </div>
+                </div>
+                <div>
+                  <span className="access-icon" aria-hidden="true">▤</span>
+                  <div>
+                    <strong>02 · Abra o PDF de acesso</strong>
+                    <p>Nele você encontra os links dos materiais e a orientação para abrir cada arquivo.</p>
+                  </div>
+                </div>
+                <div>
+                  <span className="access-icon" aria-hidden="true">✓</span>
+                  <div>
+                    <strong>03 · Escolha e personalize</strong>
+                    <p>Abra os modelos no Canva, ajuste para a sua marca e publique no seu ritmo.</p>
+                  </div>
+                </div>
+              </div>
             </div>
-            <div className="faq-list">
+          </section>
+
+          {/* Garantia */}
+          <section className="guarantee section">
+            <div className="inner">
+              <div className="guarantee-card">
+                <div className="seal" aria-hidden="true">
+                  <svg viewBox="0 0 100 120" width="94" height="112" role="presentation">
+                    <defs>
+                      <linearGradient id="goldSeal" x1="0" x2="1" y1="0" y2="1">
+                        <stop stopColor="#f5e6c8" />
+                        <stop offset=".48" stopColor="#c79b55" />
+                        <stop offset="1" stopColor="#846038" />
+                      </linearGradient>
+                    </defs>
+                    <path
+                      d="M50 3 91 17v41c0 26-16 44-41 58C25 102 9 84 9 58V17L50 3Z"
+                      fill="url(#goldSeal)"
+                      stroke="#fff7e8"
+                      strokeWidth="2"
+                    />
+                    <path
+                      d="M50 12 83 23v35c0 20-11 35-33 48C28 93 17 78 17 58V23L50 12Z"
+                      fill="#0A3B35"
+                      stroke="#ead8ad"
+                      strokeWidth="1.5"
+                    />
+                    <text x="50" y="43" textAnchor="middle" fill="#ead8ad" fontSize="8" fontWeight="700" letterSpacing="1.5">
+                      GARANTIA
+                    </text>
+                    <text x="50" y="79" textAnchor="middle" fill="#fff5df" fontSize="37" fontWeight="700">
+                      7
+                    </text>
+                    <text x="50" y="92" textAnchor="middle" fill="#ead8ad" fontSize="9" fontWeight="700" letterSpacing="2">
+                      DIAS
+                    </text>
+                  </svg>
+                </div>
+                <div>
+                  <span className="eyebrow">Risco zero na sua decisão</span>
+                  <h2>7 dias para testar sem risco.</h2>
+                  <p>
+                    Abra os materiais, edite uma arte e veja se faz sentido para o seu perfil. Se não fizer, solicite o
+                    reembolso em até 7 dias após a compra, conforme as condições do checkout.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* FAQ */}
+          <section className="faq section">
+            <div className="inner">
+              <h2 className="section-title">
+                Ainda tem dúvida? <span className="accent">Veja aqui.</span>
+              </h2>
+              <details>
+                <summary>Preciso saber design para usar?</summary>
+                <p>Não. Você troca textos, cores e fotos em modelos já montados no Canva.</p>
+              </details>
               <details>
                 <summary>Posso personalizar os materiais?</summary>
                 <p>Sim. Ajuste textos, identidade visual e abordagem antes de publicar.</p>
               </details>
               <details>
                 <summary>O que muda do Starter para o Final?</summary>
-                <p>O Final acrescenta carrosséis, destaques, arquivo de Reels e os seis bônus.</p>
+                <p>O Final acrescenta carrosséis, destaques, arquivo de Reels e os 6 bônus.</p>
               </details>
               <details>
                 <summary>Os Stories são artes prontas?</summary>
                 <p>São roteiros em PDF para orientar o que você vai falar e publicar.</p>
               </details>
               <details>
-                <summary>Como recebo os arquivos?</summary>
-                <p>O acesso é digital pela área de membros, com instruções para baixar e editar.</p>
+                <summary>Tem mensalidade?</summary>
+                <p>Não. O pagamento é único e o acesso é digital.</p>
               </details>
+              <details>
+                <summary>Como recebo os arquivos?</summary>
+                <p>
+                  Após a compra, você recebe um e-mail de confirmação. Nele há o acesso ao PDF com os links dos materiais
+                  e as instruções para abrir e editar os arquivos.
+                </p>
+              </details>
+              <div className="final-cta" id="final-cta">
+                <h2>Seu próximo post pode sair daqui.</h2>
+                <p>Escolha uma pauta, ajuste no Canva e publique. Com 7 dias de garantia.</p>
+                <a className="button gold big" href={OFFER.final.checkoutUrl ?? "#"} data-checkout="final" onClick={handleFinalClick}>
+                  Quero o Final por R$&nbsp;47,90 <span className="arr" aria-hidden="true">→</span>
+                </a>
+                <button className="text-button" type="button" data-checkout="starter" onClick={handleStarterClick}>
+                  Prefiro começar pelo Starter
+                </button>
+              </div>
             </div>
-          </div>
-        </section>
-      </main>
+          </section>
+        </main>
+        <footer className="foot">Conteúdo Pronto para Nutricionistas · Todos os direitos reservados.</footer>
+      </div>
 
-      <footer>
-        <div className="wrap">Conteúdo Pronto para Nutricionistas · Todos os direitos reservados.</div>
-      </footer>
-
-      {/* CTA fixo (mobile) */}
-      <div className="sticky-cta" style={{ display: showStickyCta ? "flex" : "none" }}>
-        <div className="sticky-cta-info">
-          <span className="sticky-cta-title">Pacote Final</span>
-          <span className="sticky-cta-sub">Todos os formatos + 6 bônus · R$ 47,90</span>
-        </div>
-        <a href={CHECKOUT_LINKS.final} className="button">
-          Quero o Final
-        </a>
+      <div className="sticky" id="sticky">
+        <b>Pacote Final · R$&nbsp;47,90</b>
+        <a href="#oferta">Ver pacotes</a>
       </div>
 
       {/* Oferta de recuperação (upgrade) */}
-      <dialog className="upgrade" ref={dialogRef} aria-label="Oferta de pacote completo" onClick={handleDialogBackdrop}>
+      <dialog className="upgrade" ref={dialogRef} aria-label="Oferta do pacote completo" onClick={handleDialogBackdrop}>
         <button
           className="close"
           aria-label="Fechar"
@@ -379,28 +734,28 @@ export default function NutriSalesPage() {
         >
           ×
         </button>
-        <div className="upgrade-inner">
-          <div className="upgrade-art">
-            { }
-            <img src="assets/v6-final.webp" alt="Pacote Final" />
+        <div className="upgrade-art">
+          { }
+          <img src="assets/v6-final.webp" alt="Pacote Final" />
+        </div>
+        <div className="upgrade-copy">
+          <span className="eyebrow">Antes de continuar</span>
+          <h2>Você está a R$&nbsp;15 do pacote completo.</h2>
+          <p>
+            Leve carrosséis, Reels, destaques e os 6 bônus junto com o Starter. Esta condição está disponível nesta etapa.
+          </p>
+          <div className="upgrade-price">
+            + R$&nbsp;15<small>Final completo por R$&nbsp;34,90, em vez de R$&nbsp;47,90.</small>
           </div>
-          <div className="upgrade-copy">
-            <span className="label">Antes de continuar</span>
-            <h2>Quer levar o pacote completo?</h2>
-            <p>Aproveite a condição especial para levar carrosséis, Reels, destaques e os seis bônus junto com o Starter.</p>
-            <div className="upgrade-price">
-              + R$ 15<small>Total do Final nesta opção: R$ 34,90.</small>
-            </div>
-            <a href={CHECKOUT_LINKS.upgrade} className="button" onClick={handleAcceptUpgrade}>
-              Sim, quero o Final por R$ 34,90
-            </a>
-            <button className="text-button" onClick={handleKeepStarter}>
-              Continuar com o Starter por R$ 19,90
-            </button>
-            <p className="pending" aria-live="polite">
-              Pagamento único · Acesso digital
-            </p>
-          </div>
+          <a href={OFFER.upgrade.checkoutUrl ?? "#"} className="button" onClick={handleAcceptUpgrade}>
+            Sim, quero o Final por R$&nbsp;34,90 <span className="arr" aria-hidden="true">→</span>
+          </a>
+          <button className="text-button" onClick={handleKeepStarter}>
+            Não, continuar só com o Starter (R$&nbsp;19,90)
+          </button>
+          <p className="pending" id="upgradeStatus" ref={statusRef} aria-live="polite">
+            Pagamento único · Acesso digital
+          </p>
         </div>
       </dialog>
     </>

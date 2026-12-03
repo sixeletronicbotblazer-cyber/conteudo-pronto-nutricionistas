@@ -1,29 +1,29 @@
 import type { Metadata, Viewport } from "next";
-import { Manrope } from "next/font/google";
+import { DM_Sans, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 
-const manrope = Manrope({
-  variable: "--font-manrope",
+const dmSans = DM_Sans({
+  variable: "--font-dm-sans",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+  weight: ["400", "500", "600", "700"],
+  display: "swap",
+});
+
+const plusJakarta = Plus_Jakarta_Sans({
+  variable: "--font-jakarta",
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
   display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "Conteúdo Pronto para Nutricionistas",
+  title: "Conteúdo Pronto para Nutricionistas | Artes, legendas e Stories prontos para editar",
   description:
-    "Conteúdo Pronto e Stories Prontos para Nutricionistas: artes, legendas, roteiros, carrosséis, Reels e bônus. Veja por dentro e escolha seu pacote.",
-  keywords: [
-    "conteúdo pronto para nutricionistas",
-    "stories prontos",
-    "artes para nutricionistas",
-    "pacote de conteúdo",
-    "instagram para nutricionistas",
-  ],
+    "Chega de abrir o Canva sem saber o que postar. Artes e legendas editáveis e roteiros de Stories para nutricionistas, a partir de R$ 19,90, pagamento único.",
   openGraph: {
     title: "Conteúdo Pronto para Nutricionistas",
     description:
-      "Artes, legendas, roteiros, carrosséis, Reels e bônus. Veja por dentro e escolha seu pacote.",
+      "Artes e legendas editáveis e roteiros de Stories para nutricionistas, a partir de R$ 19,90, pagamento único.",
     type: "website",
     locale: "pt_BR",
   },
@@ -32,7 +32,8 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#090c0a",
+  viewportFit: "cover",
+  themeColor: "#0A3B35",
 };
 
 export default function RootLayout({
@@ -42,7 +43,11 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="pt-BR" suppressHydrationWarning>
-      <body className={`${manrope.variable} antialiased`}>{children}</body>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: 'document.documentElement.className+=" js"' }} />
+        <link rel="preload" href="assets/feed-1.webp" as="image" />
+      </head>
+      <body className={`${dmSans.variable} ${plusJakarta.variable}`}>{children}</body>
     </html>
   );
 }
