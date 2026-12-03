@@ -62,13 +62,13 @@ const FEED_IMAGES = [
 
 /* Os 7 bônus do pacote Final (o Guia Paleta de Cores também é incluso no Starter) */
 const BONUSES: Array<{ img: string; title: string; desc: string }> = [
-  { img: "v5-cover-3.webp", title: "+45 artes extras para Feed", desc: "Mais opções para variar o feed sem repetir o visual." },
-  { img: "v5-cover-2.webp", title: "+45 artes extras para Stories", desc: "Formato vertical pronto para manter os Stories ativos." },
-  { img: "v5-cover-4.webp", title: "+20 artes prontas para Carrosséis", desc: "Sequências extras para desenvolver assuntos em etapas." },
-  { img: "v5-cover-5.webp", title: "Calendário de Conteúdo", desc: "Uma base para planejar o que postar." },
-  { img: "v5-cover-6.webp", title: "Organizador de Feed", desc: "Ajuda para distribuir as artes com harmonia no perfil." },
-  { img: "v5-cover-7.webp", title: "Guia Paleta de Cores", desc: "Referência para escolher e combinar cores. Incluído também no Starter." },
-  { img: "v5-cover-8.webp", title: "eBook complementar: “Uma pauta, várias publicações”", desc: "Um material prático para aproveitar um mesmo tema em publicações de Feed, Carrossel e Stories." },
+  { img: "bonus-feed-45.webp", title: "+45 artes extras para Feed", desc: "Mais opções para variar o feed sem repetir o visual." },
+  { img: "bonus-stories-45.webp", title: "+45 artes extras para Stories", desc: "Formato vertical pronto para manter os Stories ativos." },
+  { img: "bonus-carrosseis-20.webp", title: "+20 artes prontas para Carrosséis", desc: "Sequências extras para desenvolver assuntos em etapas." },
+  { img: "bonus-calendario.webp", title: "Calendário de Conteúdo", desc: "Uma base para planejar o que postar." },
+  { img: "bonus-organizador.webp", title: "Organizador de Feed", desc: "Ajuda para distribuir as artes com harmonia no perfil." },
+  { img: "bonus-paleta.webp", title: "Guia Paleta de Cores", desc: "Referência para escolher e combinar cores. Incluído também no Starter." },
+  { img: "bonus-ebook.webp", title: "eBook complementar: “Uma pauta, várias publicações”", desc: "Um material prático para aproveitar um mesmo tema em publicações de Feed, Carrossel e Stories." },
 ];
 
 /* Comentários de clientes */
@@ -450,7 +450,7 @@ export default function NutriSalesPage() {
                   <span className="core-tag">Feed no Canva</span>
                   <h3>Conteúdo Pronto para Nutricionistas</h3>
                   { }
-                  <img src="assets/v5-cover-1.webp" alt="Capa Conteúdo Pronto para Nutricionistas" loading="lazy" />
+                  <img src="assets/produto-feed.webp" alt="Capa Conteúdo Pronto para Nutricionistas" loading="lazy" />
                   <p>
                     <strong>Seu feed pronto para ganhar a sua marca.</strong> Pautas, artes e legendas de apoio organizadas
                     para você adaptar.
@@ -465,7 +465,7 @@ export default function NutriSalesPage() {
                   <span className="core-tag">Roteiros em PDF</span>
                   <h3>Stories Prontos para Nutricionistas</h3>
                   { }
-                  <img src="assets/v5-cover-2.webp" alt="Capa Stories Prontos para Nutricionistas" loading="lazy" />
+                  <img src="assets/produto-stories-roteiros.webp" alt="Capa Stories Prontos para Nutricionistas" loading="lazy" />
                   <p>
                     <strong>Saiba o que falar nos Stories.</strong> Um PDF com temas e textos para você adaptar ao seu
                     jeito e ao seu público.
@@ -599,7 +599,7 @@ export default function NutriSalesPage() {
                   <p className="plan-intro">Tudo do Starter, mais carrosséis, Reels, destaques e 7 bônus.</p>
                   <div className="plan-art">
                     { }
-                    <img src="assets/v6-final.webp" alt="Composição do pacote Final" loading="lazy" />
+                    <img src="assets/plano-final.webp" alt="Composição do pacote Final" loading="lazy" />
                   </div>
                   <ul>
                     <li>Artes de Feed editáveis no Canva</li>
@@ -660,7 +660,7 @@ export default function NutriSalesPage() {
                   <p className="plan-intro">O essencial para publicar com menos esforço.</p>
                   <div className="plan-art">
                     { }
-                    <img src="assets/v6-starter.webp" alt="Composição do pacote Starter" loading="lazy" />
+                    <img src="assets/plano-starter.webp" alt="Composição do pacote Starter" loading="lazy" />
                   </div>
                   <ul>
                     <li>Artes de Feed editáveis no Canva</li>
@@ -838,7 +838,7 @@ export default function NutriSalesPage() {
         </button>
         <div className="upgrade-art">
           { }
-          <img src="assets/v6-final.webp" alt="Pacote Final" />
+          <img src="assets/plano-final.webp" alt="Pacote Final" />
         </div>
         <div className="upgrade-copy">
           <span className="eyebrow">Antes de continuar</span>
