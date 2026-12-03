@@ -24,14 +24,15 @@ const FEED_IMAGES = [
   "feed-21.webp", "feed-23.webp", "feed-25.webp", "feed-27.webp",
 ];
 
-/* Os 6 bônus do pacote Final */
+/* Os 7 bônus do pacote Final (o Guia Paleta de Cores também é incluso no Starter) */
 const BONUSES: Array<{ img: string; title: string; desc: string }> = [
-  { img: "v5-cover-3.webp", title: "+45 artes para feed e carrossel", desc: "Mais opções para variar o feed sem repetir o visual." },
-  { img: "v5-cover-4.webp", title: "+20 artes para carrosséis", desc: "Sequências extras para desenvolver assuntos em etapas." },
+  { img: "v5-cover-3.webp", title: "+45 artes extras para Feed", desc: "Mais opções para variar o feed sem repetir o visual." },
+  { img: "v5-cover-2.webp", title: "+45 artes extras para Stories", desc: "Formato vertical pronto para manter os Stories ativos." },
+  { img: "v5-cover-4.webp", title: "+20 artes prontas para Carrosséis", desc: "Sequências extras para desenvolver assuntos em etapas." },
   { img: "v5-cover-5.webp", title: "Calendário de Conteúdo", desc: "Uma base para planejar o que postar." },
   { img: "v5-cover-6.webp", title: "Organizador de Feed", desc: "Ajuda para distribuir as artes com harmonia no perfil." },
-  { img: "v5-cover-7.webp", title: "Guia Paleta de Cores", desc: "Referência para escolher e combinar cores." },
-  { img: "v5-cover-8.webp", title: "eBook complementar", desc: "Leitura complementar incluída no pacote." },
+  { img: "v5-cover-7.webp", title: "Guia Paleta de Cores", desc: "Referência para escolher e combinar cores. Incluído também no Starter." },
+  { img: "v5-cover-8.webp", title: "eBook complementar: “Uma pauta, várias publicações”", desc: "Um material prático para aproveitar um mesmo tema em publicações de Feed, Carrossel e Stories." },
 ];
 
 /* Comentários de clientes */
@@ -46,7 +47,7 @@ const COMMENTS: Array<{ name: string; city: string; quote: string }> = [
 
 /* Seletores de reveal (iguais ao script original) */
 const RV_SEL =
-  ".pain h2,.pain-grid span,.pain-note,.section-kicker,.section-sub,.preview .button,.access .button,.workspace,.phone-grid figure,.reels-mini,.how-step,.core-card,.bonus-item,.value-list>div,.value-end,.plan,.access-list>div,.guarantee-card,.faq details,.final-cta";
+  ".pain h2,.pain-grid span,.pain-note,.section-kicker,.section-sub,.preview .button,.access .button,.workspace,.phone-grid figure,.reels-mini,.how-step,.core-card,.bonus-item,.value-list>div,.value-end,.offer-hl,.plan,.access-list>div,.guarantee-card,.faq details,.final-cta";
 const STAG = [0, 70, 130, 180, 220, 250];
 
 export default function NutriSalesPage() {
@@ -440,15 +441,15 @@ export default function NutriSalesPage() {
             </div>
           </section>
 
-          {/* 6 bônus */}
+          {/* 7 bônus */}
           <section className="bonus section">
             <div className="inner">
               <div className="bonus-mark" aria-hidden="true">
-                6
+                7
               </div>
-              <span className="eyebrow light section-kicker">Exclusivos do pacote Final</span>
+              <span className="eyebrow light section-kicker">Inclusos no pacote Final</span>
               <h2 className="section-title">
-                Leve também <span className="accent">6 bônus</span> para variar o feed e planejar o mês.
+                Leve também <span className="accent">7 bônus</span> para variar o feed e planejar o mês.
               </h2>
               <p className="section-sub">Do calendário ao eBook, tudo para você publicar com mais constância.</p>
               <div className="bonus-list">
@@ -514,7 +515,7 @@ export default function NutriSalesPage() {
                 <div>
                   <span>03</span>
                   <strong>Mais formatos para variar</strong>
-                  <p>No Final, você ainda recebe carrosséis, Reels, destaques e 6 bônus.</p>
+                  <p>No Final, você ainda recebe carrosséis, Reels, destaques e 7 bônus.</p>
                 </div>
               </div>
               <p className="value-end">
@@ -531,32 +532,82 @@ export default function NutriSalesPage() {
                 Comece pelo essencial ou <span className="accent">leve tudo por R$&nbsp;28 a mais.</span>
               </h2>
               <p className="section-sub">Starter para começar. Final para ter feed, carrosséis, Reels e bônus no mesmo lugar.</p>
+              <div className="offer-hl">
+                <p className="offer-hl-lead">Artes prontas para você adaptar. Mais opções para manter seu perfil ativo.</p>
+                <span className="offer-hl-tag">★ Bônus do pacote Final</span>
+                <div className="offer-stats">
+                  <div>
+                    <span className="num">★ +45</span>
+                    <span className="lbl">artes extras para Feed</span>
+                  </div>
+                  <div>
+                    <span className="num">★ +45</span>
+                    <span className="lbl">artes extras para Stories</span>
+                  </div>
+                  <div>
+                    <span className="num">★ +20</span>
+                    <span className="lbl">artes prontas para Carrosséis</span>
+                  </div>
+                </div>
+                <p className="offer-hl-sum">110 artes bônus em diferentes formatos.</p>
+              </div>
               <div className="plans">
                 <article className="plan featured">
                   <div className="plan-head">
                     <span className="eyebrow">Melhor custo-benefício</span>
                   </div>
                   <h3>Final</h3>
-                  <p className="plan-intro">Tudo do Starter, mais carrosséis, Reels, destaques e 6 bônus.</p>
+                  <p className="plan-intro">Tudo do Starter, mais carrosséis, Reels, destaques e 7 bônus.</p>
                   <div className="plan-art">
                     { }
                     <img src="assets/v6-final.webp" alt="Composição do pacote Final" loading="lazy" />
                   </div>
                   <ul>
-                    <li>Feed com legendas e roteiros de Stories</li>
-                    <li>Carrosséis, destaques e arquivo de Reels</li>
+                    <li>Artes de Feed editáveis no Canva</li>
+                    <li>Legendas para Feed e Stories</li>
+                    <li>Roteiros de Stories em PDF</li>
+                    <li>Carrosséis editáveis no Canva</li>
+                    <li>Artes para Destaques</li>
+                    <li>Arquivo de Reels</li>
                     <li>Aulas para baixar e editar</li>
-                    <li>+45 artes para feed e carrossel</li>
-                    <li>+20 artes para carrosséis</li>
-                    <li>Calendário de Conteúdo</li>
-                    <li>Organizador de Feed</li>
-                    <li>Guia Paleta de Cores</li>
-                    <li>eBook complementar</li>
                   </ul>
+                  <div className="plan-bonus">
+                    <span className="pb-head">★ Bônus do pacote Final</span>
+                    <ul>
+                      <li>
+                        <b>Bônus 01 — +45 artes extras para Feed</b>
+                        <span>Mais opções para variar o feed.</span>
+                      </li>
+                      <li>
+                        <b>Bônus 02 — +45 artes extras para Stories</b>
+                        <span>Para manter os Stories ativos na semana.</span>
+                      </li>
+                      <li>
+                        <b>Bônus 03 — +20 artes prontas para Carrosséis</b>
+                        <span>Sequências para desenvolver assuntos em etapas.</span>
+                      </li>
+                      <li>
+                        <b>Bônus 04 — Calendário de Conteúdo</b>
+                        <span>Uma base para planejar o que postar.</span>
+                      </li>
+                      <li>
+                        <b>Bônus 05 — Organizador de Feed</b>
+                        <span>Para distribuir as artes com harmonia.</span>
+                      </li>
+                      <li>
+                        <b>Bônus 06 — Guia Paleta de Cores</b>
+                        <span>Referência para escolher e combinar cores.</span>
+                      </li>
+                      <li>
+                        <b>Bônus 07 — eBook complementar: “Uma pauta, várias publicações”</b>
+                        <span>Um mesmo tema em publicações de Feed, Carrossel e Stories.</span>
+                      </li>
+                    </ul>
+                  </div>
                   <div className="price">
                     <small>Pagamento único</small>R$&nbsp;47,90
                   </div>
-                  <p className="anchor">Menos de R$&nbsp;0,75 por arte, contando só as +45 e +20 dos bônus.</p>
+                  <p className="anchor">Menos de R$&nbsp;0,44 por arte, contando só as 110 artes bônus.</p>
                   <a className="button" href={OFFER.final.checkoutUrl ?? "#"} data-checkout="final" onClick={handleFinalClick}>
                     Quero o Final por R$&nbsp;47,90 <span className="arr" aria-hidden="true">→</span>
                   </a>
@@ -573,11 +624,23 @@ export default function NutriSalesPage() {
                     <img src="assets/v6-starter.webp" alt="Composição do pacote Starter" loading="lazy" />
                   </div>
                   <ul>
-                    <li>Artes para feed com legendas</li>
+                    <li>Artes de Feed editáveis no Canva</li>
+                    <li>Legendas para Feed e Stories</li>
                     <li>Roteiros de Stories em PDF</li>
                     <li>Aulas para baixar e editar</li>
-                    <li className="no">Sem carrosséis, Reels, destaques e bônus</li>
+                    <li className="pb-yes">BÔNUS incluso — Guia Paleta de Cores</li>
                   </ul>
+                  <div className="plan-x">
+                    <span className="px-head">Só no pacote Final</span>
+                    <ul>
+                      <li className="no">Carrosséis editáveis no Canva</li>
+                      <li className="no">Artes para Destaques</li>
+                      <li className="no">Arquivo de Reels</li>
+                    </ul>
+                  </div>
+                  <p className="plan-note">
+                    As artes extras para Feed e Stories, o Calendário, o Organizador e o eBook são bônus do pacote Final.
+                  </p>
                   <div className="price">
                     <small>Pagamento único</small>R$&nbsp;19,90
                   </div>
@@ -687,11 +750,11 @@ export default function NutriSalesPage() {
               </details>
               <details>
                 <summary>O que muda do Starter para o Final?</summary>
-                <p>O Final acrescenta carrosséis, destaques, arquivo de Reels e os 6 bônus.</p>
+                <p>O Final acrescenta carrosséis, destaques, arquivo de Reels e 7 bônus no total. O Guia de Paleta de Cores vem nos dois pacotes.</p>
               </details>
               <details>
                 <summary>Os Stories são artes prontas?</summary>
-                <p>São roteiros em PDF para orientar o que você vai falar e publicar.</p>
+                <p>No Starter e no Final, os Stories vêm como roteiros em PDF. O Final ainda inclui +45 artes extras para Stories como bônus.</p>
               </details>
               <details>
                 <summary>Tem mensalidade?</summary>
@@ -742,7 +805,7 @@ export default function NutriSalesPage() {
           <span className="eyebrow">Antes de continuar</span>
           <h2>Você está a R$&nbsp;15 do pacote completo.</h2>
           <p>
-            Leve carrosséis, Reels, destaques e os 6 bônus junto com o Starter. Esta condição está disponível nesta etapa.
+            Leve carrosséis, Reels, destaques e os 7 bônus junto com o Starter. Esta condição está disponível nesta etapa.
           </p>
           <div className="upgrade-price">
             + R$&nbsp;15<small>Final completo por R$&nbsp;34,90, em vez de R$&nbsp;47,90.</small>
